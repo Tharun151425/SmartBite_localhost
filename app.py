@@ -14,7 +14,8 @@ import time
 st.set_page_config(
     page_title="SmartBite AI",
     page_icon="🍕",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 # Initialize database
@@ -25,6 +26,50 @@ if 'db' not in st.session_state:
 st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+    
+    /* Hide keyboard_double_arrow_right text completely */
+    body *:not(script):not(style) {
+        text-indent: 0 !important;
+    }
+    
+    /* Target the specific text and hide it */
+    [data-testid="stAppViewContainer"] {
+        text-rendering: optimizeLegibility;
+    }
+    
+    /* Hide the problematic text in header */
+    [data-testid="stHeader"] {
+        display: none !important;
+    }
+    
+    /* Alternative: Hide top bar completely */
+    header[data-testid="stHeader"] {
+        display: none !important;
+    }
+    
+    /* Hide toolbar */
+    .css-18ni7ap, .css-vfskoc {
+        display: none !important;
+    }
+    
+    /* Style for Material Icons */
+    .material-icons {
+        font-family: 'Material Icons' !important;
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        display: inline-block;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+    }
     
     .stApp {
         background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
@@ -173,15 +218,27 @@ st.markdown("""
         font-weight: 600;
     }
     
-    /* Sidebar styling */
+    /* Sidebar styling - Make it visible and accessible */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0f1629 0%, #1a1f3a 100%);
-        border-right: 1px solid rgba(102, 126, 234, 0.2);
+        background: linear-gradient(180deg, #0f1629 0%, #1a1f3a 100%) !important;
+        border-right: 1px solid rgba(102, 126, 234, 0.2) !important;
+        min-width: 280px !important;
+    }
+    
+    section[data-testid="stSidebar"] > div {
+        background: transparent !important;
     }
     
     section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {
         color: #667eea !important;
         font-weight: 600 !important;
+    }
+    
+    /* Sidebar toggle button styling */
+    [data-testid="collapsedControl"] {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        color: white !important;
+        border-radius: 8px !important;
     }
     
     /* Progress bar styling */
@@ -231,6 +288,85 @@ st.markdown("""
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 2rem !important;
+    }
+    
+    /* Smooth transitions for all interactive elements */
+    button, input, select, textarea {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    
+    /* Enhanced hover effects */
+    [data-testid="stFileUploader"] > div:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3) !important;
+    }
+    
+    /* Smooth image animations */
+    [data-testid="stImage"] {
+        transition: all 0.4s ease !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+    }
+    
+    [data-testid="stImage"]:hover {
+        transform: scale(1.02) !important;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4) !important;
+    }
+    
+    /* Success message styling */
+    .stSuccess {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%) !important;
+        border: 1px solid rgba(16, 185, 129, 0.5) !important;
+        border-radius: 12px !important;
+        animation: slideInDown 0.5s ease !important;
+    }
+    
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Error message styling */
+    .stError {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.2) 100%) !important;
+        border: 1px solid rgba(239, 68, 68, 0.5) !important;
+        border-radius: 12px !important;
+    }
+    
+    /* Loading spinner */
+    .stSpinner > div {
+        border-color: #667eea transparent transparent transparent !important;
+    }
+    
+    /* Improved spacing and alignment */
+    h1, h2, h3, h4 {
+        letter-spacing: -0.02em !important;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: rgba(26, 31, 58, 0.5);
+        border-radius: 5px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 5px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
     }
     </style>
 """, unsafe_allow_html=True)
@@ -288,31 +424,53 @@ def show_progress_ring(percentage, label):
 st.markdown('<h1 class="main-title">SmartBite AI</h1>', unsafe_allow_html=True)
 st.markdown('<p class="subtitle">AI-Powered Nutrition Tracking</p>', unsafe_allow_html=True)
 
+# Navigation tabs at the top
+if st.session_state.page == 'home':
+    col_nav1, col_nav2, col_nav3 = st.columns([1, 1, 4])
+    with col_nav1:
+        st.markdown("""
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                        padding: 10px 20px; border-radius: 10px; text-align: center;
+                        font-weight: 600; margin-bottom: 20px;">
+                🏠 Home
+            </div>
+        """, unsafe_allow_html=True)
+    with col_nav2:
+        if st.button("⌚ Fitbit Connect", use_container_width=True):
+            st.session_state.page = 'fitbit'
+            st.rerun()
+    st.markdown("---")
+
 # Navigation
 if st.session_state.page == 'fitbit':
-    st.markdown("### Fitbit Integration")
+    # Back button at top
+    if st.button("← Back to Home", key="top_back"):
+        st.session_state.page = 'home'
+        st.rerun()
+    
+    st.markdown("### ⌚ Fitbit Integration")
     st.markdown("Connect your Fitbit to track calories burned, steps, and distance.")
     
     access_token = st.text_input("Fitbit Access Token", type="password", placeholder="Paste your access token here")
     
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("Save Token", use_container_width=True):
+        if st.button("💾 Save Token", use_container_width=True):
             if access_token.strip():
                 save_fitbit_token(st.session_state.db, access_token)
                 st.success("✓ Token saved successfully!")
-                time.sleep(1)
+                time.sleep(0.8)
                 st.session_state.page = 'home'
                 st.rerun()
             else:
-                st.error("Please enter a valid token")
+                st.error("⚠️ Please enter a valid token")
     with col2:
-        if st.button("← Back", use_container_width=True):
+        if st.button("← Back to Home", use_container_width=True):
             st.session_state.page = 'home'
             st.rerun()
     
-    st.info("Get your token from the Fitbit OAuth2 Tutorial")
-    st.markdown("[Fitbit Developer Guide →](https://dev.fitbit.com/build/reference/web-api/troubleshooting-guide/oauth2-tutorial/)")
+    st.info("💡 Get your token from the Fitbit OAuth2 Tutorial")
+    st.markdown("[📖 Fitbit Developer Guide →](https://dev.fitbit.com/build/reference/web-api/troubleshooting-guide/oauth2-tutorial/)")
 
 elif st.session_state.page == 'home':
     # Sidebar
@@ -346,15 +504,15 @@ elif st.session_state.page == 'home':
     col1, col2 = st.columns([1.2, 1])
     
     with col1:
-        st.markdown("### Upload Food Image")
-        uploaded_file = st.file_uploader("Choose an image", type=["jpg", "jpeg", "png", "webp"])
+        st.markdown("### 📸 Upload Food Image")
+        uploaded_file = st.file_uploader("Choose an image", type=["jpg", "jpeg", "png", "webp"], label_visibility="collapsed")
         
         if uploaded_file:
             image = Image.open(uploaded_file)
             img_display = st.image(image, use_container_width=True)
             
-            if st.button("Analyze Food", use_container_width=True):
-                with st.spinner("Analyzing your food..."):
+            if st.button("🔍 Analyze Food", use_container_width=True):
+                with st.spinner("🤖 Analyzing your food..."):
                     try:
                         temp_path = "temp_image.jpg"
                         image.save(temp_path)
@@ -391,9 +549,9 @@ elif st.session_state.page == 'home':
                         os.remove(temp_path)
                         
                     except Exception as e:
-                        st.error(f"Error: {str(e)}")
+                        st.error(f"⚠️ Error: {str(e)}")
         else:
-            st.info("Upload an image to start analyzing")
+            st.info("📤 Upload an image to start analyzing")
     
     with col2:
         st.markdown("### Today's Overview")
@@ -502,18 +660,20 @@ elif st.session_state.page == 'home':
             
             st.markdown(f"""
                 <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                            padding: 20px; border-radius: 12px; margin: 20px 0; text-align: center;">
-                    <h2 style="margin: 0; color: white; font-weight: 700;">Total: {total_cal:.1f} kcal</h2>
+                            padding: 24px; border-radius: 16px; margin: 24px 0; text-align: center;
+                            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.4);">
+                    <h2 style="margin: 0; color: white; font-weight: 700; font-size: 2em;">
+                        🍽️ Total: {total_cal:.1f} kcal
+                    </h2>
                 </div>
             """, unsafe_allow_html=True)
             
-            if st.button("Save Meal", use_container_width=True):
+            if st.button("💾 Save Meal", use_container_width=True):
                 foods_list = [f"{f['food']}:{f['total_cal']:.1f}kcal" for f in latest["foods"]]
                 new_meal_insert(st.session_state.db, today, total_cal, foods_list)
                 st.success("✓ Meal saved successfully!")
-                st.balloons()
                 st.session_state.show_save_button = False
-                time.sleep(1)
+                time.sleep(0.8)
                 st.rerun()
     
     # Analytics
@@ -615,25 +775,25 @@ elif st.session_state.page == 'home':
             )
             st.plotly_chart(fig, use_container_width=True)
     else:
-        st.info("No meals recorded yet. Upload a food image to get started!")
+        st.info("📊 No meals recorded yet. Upload a food image to get started!")
     
     # History table
     st.markdown("---")
-    st.markdown("### Meal History")
+    st.markdown("### 📜 Meal History")
     
     if meal_history:
         df = pd.DataFrame([
             {
-                "Time": pd.to_datetime(m["timestamp"]).strftime("%I:%M %p"),
-                "Calories": f"{m['meal_cal']:.0f} kcal",
-                "Foods": ", ".join(f.split(':')[0] for f in m["foods_detected"])
+                "🕒 Time": pd.to_datetime(m["timestamp"]).strftime("%I:%M %p"),
+                "🔥 Calories": f"{m['meal_cal']:.0f} kcal",
+                "🍽️ Foods": ", ".join(f.split(':')[0] for f in m["foods_detected"])
             }
             for m in meal_history[::-1]
         ])
         df.index = range(1, len(df)+1)
         st.dataframe(df, use_container_width=True)
     else:
-        st.info("No meal history available yet")
+        st.info("📋 No meal history available yet")
 
 st.markdown("---")
 st.markdown("""
